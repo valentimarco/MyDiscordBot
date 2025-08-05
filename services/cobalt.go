@@ -1,0 +1,59 @@
+package services
+
+import (
+	"discordBot/utils"
+	"encoding/json"
+	"github.com/rs/zerolog/log"
+)
+
+const (
+	Tunnel          string = "tunnel"
+	LocalProcessing        = "local-processing"
+	Redirect               = "redirect"
+	Picker                 = "picker"
+	Error                  = "error"
+)
+
+var CobaltUrl string
+var ApiKey string
+
+type CobaltResponse struct {
+	Status   string `json:"status"`
+	Url      string `json:"url"`
+	FileName string `json:"filename"`
+}
+
+type CobaltRequest struct {
+	Url string `json:"url"`
+}
+
+func DownloadVideo(data CobaltRequest) (*CobaltResponse, error) {
+	jsonData, err := json.Marshal(data)
+	if err != nil {
+		return nil, err
+	}
+
+	res, err := utils.PostRequest(CobaltUrl, map[string]string{
+		"Content-Type":  "application/json",
+		"Accept":        "application/json",
+		"Authorization": ApiKey,
+	}, jsonData)
+
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode != 200 {
+		log.Error().Msgf("Error when making request for cobalt: %d", res.StatusCode)
+		return nil, err
+	}
+
+	var response CobaltResponse
+	err = json.NewDecoder(res.Body).Decode(&response)
+	defer res.Body.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	return &response, nil
+
+}

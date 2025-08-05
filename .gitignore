@@ -1,5 +1,7 @@
 .idea
 .env
-
+.crush
 
 /docker/cobalt/keys.json
+
+*.http

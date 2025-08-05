@@ -16,7 +16,7 @@ services:
     environment:
       # replace https://api.url.example/ with your instance's url
       # or else tunneling functionality won't work properly
-      API_URL: "https://api.url.example/"
+      API_URL: "http://localhost:9000/"
       API_AUTH_REQUIRED: 1
       API_KEY_URL: "file:///keys.json"
 
@@ -36,7 +36,7 @@ services:
       # volumes:
       # - ./cookies.json:/cookies.json
     volumes:
-      - ./keys.json:/keys.json:ro
+      - ./docker/cobalt/keys.json:/keys.json:ro
 
   # watchtower updates the cobalt image automatically
   watchtower:

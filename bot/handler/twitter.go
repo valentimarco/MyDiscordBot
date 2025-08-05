@@ -7,14 +7,14 @@ import (
 	"strings"
 )
 
-var regex = regexp.MustCompile(`x.com/\w+/status/\d{5,}`)
+var twitterRegex = regexp.MustCompile(`x.com/\w+/status/\d{5,}`)
 
 func TwitterHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 	if m.Author.ID == s.State.User.ID {
 		return
 	}
 
-	if regex.MatchString(m.Content) && !strings.Contains(m.Content, "fixup") {
+	if twitterRegex.MatchString(m.Content) && !strings.Contains(m.Content, "fixup") {
 
 		split := strings.SplitAfter(m.Content, "https://")
 		if len(split) == 1 {
