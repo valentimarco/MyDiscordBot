@@ -60,6 +60,7 @@ func Run() {
 
 	discord.AddHandler(handler.TwitterHandler)
 	discord.AddHandler(handler.VideoHandler)
+	discord.AddHandler(handler.TorrentHandler)
 
 	utils.PanicIfErr(discord.Open())
 	defer discord.Close()
