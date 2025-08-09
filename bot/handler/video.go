@@ -8,7 +8,7 @@ import (
 	"regexp"
 )
 
-var videoRegex = regexp.MustCompile(`https://www.(facebook|tiktok|twitch).\w+`)
+var videoRegex = regexp.MustCompile(`https://www.(facebook|tiktok).\w+/.*`)
 
 func VideoHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 	if m.Author.ID == s.State.User.ID {
@@ -20,7 +20,7 @@ func VideoHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 	}
 
 	//Assuming that the message is the link and nothing else
-	url := m.Content
+	url := videoRegex.FindString(m.Content)
 	log.Info().Str("handler", "videoHandler").Msgf("Processing URL: %s", url)
 
 	res, err := services.DownloadVideo(services.CobaltRequest{Url: url})
@@ -34,15 +34,18 @@ func VideoHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 		&discordgo.MessageSend{
 			Flags: discordgo.MessageFlagsIsComponentsV2,
 			Components: []discordgo.MessageComponent{
-				discordgo.TextDisplay{
-					Content: fmt.Sprintf("[Original URL](%s)", url),
-				},
-				discordgo.Separator{},
-				discordgo.MediaGallery{
-					Items: []discordgo.MediaGalleryItem{
-						{
-							Media: discordgo.UnfurledMediaItem{
-								URL: res.Url,
+				discordgo.Container{
+					Components: []discordgo.MessageComponent{
+						discordgo.TextDisplay{
+							Content: fmt.Sprintf("[Original URL](%s)", url),
+						},
+						discordgo.MediaGallery{
+							Items: []discordgo.MediaGalleryItem{
+								{
+									Media: discordgo.UnfurledMediaItem{
+										URL: res.Url,
+									},
+								},
 							},
 						},
 					},
@@ -55,10 +58,10 @@ func VideoHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 		log.Error().Err(err).Str("Handler", "VideoHandler").Msg("Error sending message")
 		return
 	}
-	err = s.ChannelMessageDelete(m.ChannelID, m.ID)
-	if err != nil {
-		log.Error().Err(err).Msg("Error Deleting message")
-		return
-	}
+	//err = s.ChannelMessageDelete(m.ChannelID, m.ID)
+	//if err != nil {
+	//	log.Error().Err(err).Msg("Error Deleting message")
+	//	return
+	//}
 
 }

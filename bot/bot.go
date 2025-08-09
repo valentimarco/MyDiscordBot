@@ -58,7 +58,7 @@ func Run() {
 		log.Printf("Logged in as: %v#%v", s.State.User.Username, s.State.User.Discriminator)
 	})
 
-	discord.AddHandler(handler.TwitterHandler)
+	discord.AddHandler(handler.SocialRedirectHandler)
 	discord.AddHandler(handler.VideoHandler)
 	discord.AddHandler(handler.TorrentHandler)
 

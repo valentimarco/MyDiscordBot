@@ -3,6 +3,8 @@ package services
 import (
 	"discordBot/utils"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"github.com/rs/zerolog/log"
 )
 
@@ -32,6 +34,7 @@ func DownloadVideo(data CobaltRequest) (*CobaltResponse, error) {
 	if err != nil {
 		return nil, err
 	}
+	log.Info().Str("service", "cobalt").Msgf("Downloading video from %s", data.Url)
 
 	res, err := utils.PostRequest(CobaltUrl, map[string]string{
 		"Content-Type":  "application/json",
@@ -43,8 +46,9 @@ func DownloadVideo(data CobaltRequest) (*CobaltResponse, error) {
 		return nil, err
 	}
 	if res.StatusCode != 200 {
-		log.Error().Msgf("Error when making request for cobalt: %d", res.StatusCode)
-		return nil, err
+		errmsg := fmt.Sprintf("Error when downloading video: %s", res.Status)
+		log.Error().Str("service", "cobalt").Msg(errmsg)
+		return nil, errors.New(errmsg)
 	}
 
 	var response CobaltResponse
