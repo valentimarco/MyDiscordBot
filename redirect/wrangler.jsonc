@@ -8,7 +8,10 @@
       "binding": "shortUrls",
       "id": "f7f736c41db546909e654c3cd9ab3eb1"
     }
-  ]
+  ],
+  "observability": {
+    "enabled": true
+  }
   // "compatibility_flags": [
   //   "nodejs_compat"
   // ],

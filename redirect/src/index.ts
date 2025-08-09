@@ -20,6 +20,7 @@ app.get('/u/:hash', async (c) => {
   //@ts-ignore
   return c.html(
       html`
+        <!DOCTYPE html>
       <html lang="en">
       <head>
         <title>Redirect Link for Magnets</title>
@@ -74,7 +75,7 @@ app.get('/u/:hash', async (c) => {
       <body>
       <h1>Redirecting to torrent client...</h1>
           <script>
-            window.location.href = ${magnet};
+            window.location.href = "${magnet}"
 
             // Fallback content after 3 seconds
             setTimeout(() => {
@@ -121,7 +122,7 @@ app.post('/shorturl', async (c) => {
 
   if (cached.value) {
     // @ts-ignore
-    return c.json(cached.metadata)
+    return c.text(cached.metadata.url)
   }
 
   // Create short URL
@@ -132,7 +133,7 @@ app.post('/shorturl', async (c) => {
     metadata: { url: shorturl }
   })
 
-  return c.json({ url: shorturl })
+  return c.text(shorturl)
 })
 
 // Handle all other routes
