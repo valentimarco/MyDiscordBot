@@ -9,12 +9,6 @@ import (
 
 var client = &http.Client{}
 
-func PanicIfErr(e error) {
-	if e != nil {
-		panic("Error: " + e.Error())
-	}
-}
-
 func GetRequest(url string, headers map[string]string) (*http.Response, error) {
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {

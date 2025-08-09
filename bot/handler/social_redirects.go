@@ -7,8 +7,8 @@ import (
 	"strings"
 )
 
-var twitterRegex = regexp.MustCompile(`https://www.x.com/\w+/status/\d{5,}`)
-var redditRegex = regexp.MustCompile(`https://www.reddit.com/r/.+`)
+var twitterRegex = regexp.MustCompile(`https://(www.)?x.com/\w+/status/\d{5,}`)
+var redditRegex = regexp.MustCompile(`https://(www.)?reddit.com/r/.+`)
 
 func SocialRedirectHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 	if m.Author.ID == s.State.User.ID {

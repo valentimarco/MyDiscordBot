@@ -3,13 +3,16 @@ package main
 import (
 	"discordBot/bot"
 	"discordBot/services"
-	"discordBot/utils"
 	"github.com/joho/godotenv"
 	"os"
 )
 
 func main() {
-	utils.PanicIfErr(godotenv.Load())
+	err := godotenv.Load()
+	if err != nil {
+		panic("Error: " + err.Error())
+	}
+
 	bot.BotToken = os.Getenv("DISCORD_TOKEN")
 	services.ApiKey = "Api-Key " + os.Getenv("COBALT_API_KEY")
 	services.CobaltUrl = os.Getenv("COBALT_URL")

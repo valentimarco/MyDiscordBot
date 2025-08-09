@@ -4,7 +4,6 @@ import (
 	"discordBot/bot/commands"
 	"discordBot/bot/handler"
 	"discordBot/types"
-	"discordBot/utils"
 	"fmt"
 	"github.com/bwmarrin/discordgo"
 	"github.com/rs/zerolog/log"
@@ -51,7 +50,9 @@ func deRegisterCommands(s *discordgo.Session) {
 
 func Run() {
 	discord, err := discordgo.New("Bot " + BotToken)
-	utils.PanicIfErr(err)
+	if err != nil {
+		panic("Error: " + err.Error())
+	}
 
 	// Before discord enables bot
 	discord.AddHandler(func(s *discordgo.Session, r *discordgo.Ready) {
@@ -62,7 +63,10 @@ func Run() {
 	discord.AddHandler(handler.VideoHandler)
 	discord.AddHandler(handler.TorrentHandler)
 
-	utils.PanicIfErr(discord.Open())
+	err = discord.Open()
+	if err != nil {
+		panic("Error: " + err.Error())
+	}
 	defer discord.Close()
 
 	// After discord enables bot

@@ -1,4 +1,14 @@
 services:
+  bot:
+    build:
+      context: .
+      dockerfile: docker/golang/Dockerfile
+    environment:
+      DISCORD_TOKEN:
+      COBALT_API_KEY:
+      COBALT_URL:
+
+
   cobalt:
     image: ghcr.io/imputnet/cobalt:11
 

@@ -25,7 +25,7 @@ func TorrentHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 
 	for _, message := range torrentRegex.FindAllString(m.Content, -1) {
 
-		log.Info().Msg(message)
+		log.Info().Str("handler", "TorrentHandler").Msg(message)
 
 		title, torrent, magnet := crawler(message)
 
@@ -43,7 +43,6 @@ func TorrentHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 			return
 		}
 		shorturl := buf.String()
-		log.Info().Str("handler", "TorrentHandler").Msgf("got %s, %s, %s", title, torrent, shorturl)
 
 		_, err = s.ChannelMessageSendComplex(
 			m.ChannelID,
