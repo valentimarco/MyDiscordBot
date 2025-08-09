@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/rs/zerolog/log"
+	"net/http"
 )
 
 const (
@@ -27,6 +28,15 @@ type CobaltResponse struct {
 
 type CobaltRequest struct {
 	Url string `json:"url"`
+}
+
+func HealthCheck() bool {
+	res, err := http.Get(CobaltUrl)
+	if err != nil || res.StatusCode != 200 {
+		log.Error().Err(err).Msg("Health check failed")
+		return false
+	}
+	return true
 }
 
 func DownloadVideo(data CobaltRequest) (*CobaltResponse, error) {
