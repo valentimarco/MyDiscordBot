@@ -2,6 +2,7 @@ package handler
 
 import (
 	"discordBot/utils"
+	"fmt"
 	"github.com/bwmarrin/discordgo"
 	"github.com/gocolly/colly/v2"
 	"github.com/rs/zerolog/log"
@@ -44,6 +45,9 @@ func TorrentHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 		}
 		shorturl := buf.String()
 
+		log.Info().Msgf("Torrent short url: %s", shorturl)
+		log.Info().Msgf("Torrent Title: %s", title)
+
 		_, err = s.ChannelMessageSendComplex(
 			m.ChannelID,
 			&discordgo.MessageSend{
@@ -51,7 +55,7 @@ func TorrentHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 				Components: []discordgo.MessageComponent{
 					discordgo.Container{
 						Components: []discordgo.MessageComponent{
-							discordgo.TextDisplay{Content: title},
+							discordgo.TextDisplay{Content: fmt.Sprintf("[%s](%s)", title, message)},
 							discordgo.ActionsRow{
 								Components: []discordgo.MessageComponent{
 									discordgo.Button{
@@ -72,7 +76,7 @@ func TorrentHandler(s *discordgo.Session, m *discordgo.MessageCreate) {
 		)
 
 		if err != nil {
-			log.Error().Err(err).Str("Handler", "VideoHandler").Msg("Error sending message")
+			log.Error().Err(err).Str("Handler", "TorrentHandler").Msg("Error sending message")
 			return
 		}
 	}
@@ -96,8 +100,22 @@ func crawler(url string) (title, torrent, magnet string) {
 		magnet = e.ChildAttr("a.card-footer-item", "href")
 	})
 
-	c.OnHTML("div.panel.panel-success", func(e *colly.HTMLElement) {
-		title = e.ChildText("h3")
+	c.OnHTML("html", func(e *colly.HTMLElement) {
+		successDiv := e.DOM.Find("div.panel.panel-success")
+		defaultDiv := e.DOM.Find("div.panel.panel-default")
+		dangerDiv := e.DOM.Find("div.panel.panel-danger")
+		switch {
+		case successDiv.Length() > 0:
+			title = e.ChildText("h3")
+			break
+
+		case defaultDiv.Length() > 0:
+			title = e.ChildText("h3.panel-title")
+			break
+		case dangerDiv.Length() > 0:
+			title = e.ChildText("h3")
+		}
+
 	})
 
 	c.OnError(func(_ *colly.Response, err error) {
@@ -110,5 +128,6 @@ func crawler(url string) (title, torrent, magnet string) {
 		return "", "", ""
 	}
 
+	title = strings.Split(title, "\n\t")[0]
 	return
 }
